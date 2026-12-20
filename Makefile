@@ -4,7 +4,7 @@ INCLUDES = -I $(shell pwd)
 OUTDIR = .
 
 ## General Flags
-PROGRAM = codec
+PROGRAM = minifec
 
 
 # This is pretty much the config
@@ -29,14 +29,14 @@ OBJECTS =                                               \
 
 
 ## Build both compiler and program
-all: $(PROGRAM).bin
+all: $(PROGRAM)
 
 $(SUBDIRS):
 	if test ! -f $@/Makefile; then rm -rf $@ ; ln -s ../../$@ $@ ; fi
 	$(MAKE) -C $@
 
-$(PROGRAM).bin: $(SUBDIRS) $(OBJECTS)
-	$(PLATFORM_LD) $(OBJECTS) $(BUILD_LIBS) $(PLATFORM_LDFLAGS) -o $(OBJDIR)/$(PROGRAM).bin
+$(PROGRAM): $(SUBDIRS) $(OBJECTS)
+	$(PLATFORM_LD) $(OBJECTS) $(BUILD_LIBS) $(PLATFORM_LDFLAGS) -o $(OBJDIR)/$(PROGRAM)
 
 
 ## Compile source files
@@ -45,7 +45,7 @@ $(OBJDIR)/%.o : $(SRCDIR)/%.c
 
 clean:
 	rm -rf $(OBJECTS)
-	rm -rf $(PROGRAM).bin
+	rm -rf $(PROGRAM)
 	for dir in $(SUBDIRS); do $(MAKE) clean -C $$dir; done
 	rm -rf $(SUBDIRS)
 
