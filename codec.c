@@ -171,15 +171,20 @@ ssize_t dec_write (int out_fd, const void* buf, size_t enc_len) {
         }
     }
 
-    int minpath = INT_MAX;
+    int minpath_cost = INT_MAX;
     int minpath_i;
 
     for (int state = 0; state != STATES; state += 1) {
-        if (decoder.state[state].cost < minpath) {
-            minpath = decoder.state[state].cost;
+        if (decoder.state[state].cost < minpath_cost) {
+            minpath_cost = decoder.state[state].cost;
             minpath_i = state;
         }
     }
+
+    if ((dec_len > 1) && (minpath_cost > (dec_len / 2))) {
+        fprintf(stderr, "Decoding ERROR (Viterbi path cost too high)\n");
+    }
+
 
     write(out_fd, decoder.state[minpath_i].data, dec_len);
 

@@ -17,7 +17,7 @@ void print_usage_and_exit (char* bin, int ret) {
     fprintf(stderr, "    -d          : decode\n");
     fprintf(stderr, "    [options]\n");
     fprintf(stderr, "    -h          : print this help and exit\n");
-    fprintf(stderr, "    -b {block}  : max encoded block size (default: %i)\n", MAX_BLOCK_SIZE);
+    fprintf(stderr, "    -b {block}  : encoded block (even) size (default: %i)\n", MAX_BLOCK_SIZE);
     exit(ret);
 }
 
@@ -36,6 +36,11 @@ int optparse (int argc, char** argv, int* enc_blk) {
         }
     }
     if (!(enc ^ dec)) { // check if none, or both are selected
+        fprintf(stderr, "specify either -d or -e\n");
+        print_usage_and_exit(argv[0], EXIT_FAILURE);
+    }
+    if (*enc_blk % 2) {
+        fprintf(stderr, "encoded block size must be even\n");
         print_usage_and_exit(argv[0], EXIT_FAILURE);
     }
     return enc;
