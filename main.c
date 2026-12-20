@@ -5,7 +5,6 @@
 #include <unistd.h>
 #include <signal.h>
 #include "codec.h"
-#include "block.h"
 
 
 #define MAX_BLOCK_SIZE (512)
@@ -58,6 +57,53 @@ void intHandler(int dummy) {
 }
 
 
+void block_rw (int in_fd, int out_fd, int blocksize,
+               ssize_t (*reader)(int, void*, size_t),
+               ssize_t (*writer)(int, const void*, size_t)) {
+
+    int eof = 0;
+    int bytes;
+    char* buf = (char*)malloc(blocksize);
+    if (!buf) {
+        fprintf(stderr, "malloc failure\n"); exit(EXIT_FAILURE);
+    }
+
+    while (!eof) {
+        bytes = 0;
+        buf = malloc(blocksize);
+        if (!buf) {
+            fprintf(stderr, "malloc failure\n"); exit(EXIT_FAILURE);
+        }
+
+        int remaining_bytes = blocksize;
+        char* bp = buf;
+        int inbytes = 0;
+        while (remaining_bytes) {
+            int ib = reader(in_fd, bp, remaining_bytes);
+            if (ib <= 0) {eof = 1; break;} // EoF or error, bail
+            inbytes += ib;
+            bp += ib;
+            remaining_bytes -= ib;
+        }
+        bytes = inbytes;
+        //fprintf(stderr, "in:%d\n", block->bytes);
+
+        bp = buf;
+        remaining_bytes = bytes;
+        while (remaining_bytes) {
+            int ob = writer(out_fd, bp, remaining_bytes);
+            if (ob <= 0) {eof = 1; break;} // EoF or error, bail
+            bp += ob;
+            remaining_bytes -= ob;
+        }
+    }
+
+    free(buf);
+
+    return;
+}
+
+
 int main (int argc, char** argv) {
 
     signal(SIGINT, intHandler);
@@ -68,12 +114,9 @@ int main (int argc, char** argv) {
 
     int enc = optparse(argc, argv, &enc_blk);
 
-    read_to_blocks(fdin,
-                   enc_blk,
-                   enc ? &enc_read : &read);
-
-    emit_from_blocks(fdout,
-                     enc ? &write : &dec_write);
+    block_rw(fdin, fdout, enc_blk,
+             enc ? &enc_read : &read,
+             enc ? &write : &dec_write);
 
     return EXIT_SUCCESS;
 }

@@ -25,7 +25,6 @@ export PLATFORM_LDFLAGS = -lpulse-simple
 ## Objects that must be built in order to link
 OBJECTS =                                               \
                         $(OBJDIR)/main.o                \
-                        $(OBJDIR)/block.o               \
                         $(OBJDIR)/codec.o               \
 
 
