@@ -185,7 +185,6 @@ ssize_t dec_write (int out_fd, const void* buf, size_t enc_len) {
         fprintf(stderr, "Decoding ERROR (Viterbi path cost too high)\n");
     }
 
-
     write(out_fd, decoder.state[minpath_i].data, dec_len);
 
     return enc_len;

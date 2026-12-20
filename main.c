@@ -3,6 +3,7 @@
 #include <stdint.h>
 #include <string.h>
 #include <unistd.h>
+#include <signal.h>
 #include "codec.h"
 #include "block.h"
 
@@ -52,7 +53,14 @@ int optparse (int argc, char** argv, int* enc_blk) {
  * in -> interleaver -> blocks -> decoder -> out
  */
 
+
+void intHandler(int dummy) {
+}
+
+
 int main (int argc, char** argv) {
+
+    signal(SIGINT, intHandler);
 
     int enc_blk = MAX_BLOCK_SIZE;
     int fdin = 0;
